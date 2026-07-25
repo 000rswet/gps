@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>位置授權</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f3f3f3;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.box{
+background:white;
+padding:30px;
+border-radius:12px;
+width:350px;
+text-align:center;
+box-shadow:0 0 15px rgba(0,0,0,.15);
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:12px;
+font-size:16px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+.allow{
+background:#0078ff;
+color:white;
+}
+
+.reject{
+background:#777;
+color:white;
+}
+
+#status{
+margin-top:20px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>位置資訊授權</h2>
+
+<p>
+
+本功能需要取得您的定位資訊。<br><br>
+
+按下「允許位置存取」代表您同意系統記錄：<br>
+
+GPS位置<br>
+取得時間
+
+</p>
+
+<button class="allow" onclick="sendLocation()">
+
+允許位置存取
+
+</button>
+
+<button class="reject" onclick="location.href='about:blank'">
+
+拒絕位置存取並退出
+
+</button>
+
+<div id="status"></div>
+
+</div>
+
+<script>
+
+const API="https://script.google.com/macros/s/AKfycbxmaJXm_ypRlEZYOmXKfL7SIa7nHGW5uJ8fbicR3Of4dM9yW8NvX5BjlHC6HEdyXYPY/exec ";
+
+function sendLocation(){
+
+document.getElementById("status").innerHTML="取得位置中...";
+
+navigator.geolocation.getCurrentPosition(success,error,{
+enableHighAccuracy:true,
+timeout:10000,
+maximumAge:0
+});
+
+}
+
+function success(position){
+
+let lat=position.coords.latitude;
+
+let lng=position.coords.longitude;
+
+let acc=position.coords.accuracy;
+
+document.getElementById("status").innerHTML="送出資料中...";
+
+let form=document.createElement("form");
+
+form.method="POST";
+
+form.action=API;
+
+form.target="hiddenFrame";
+
+form.style.display="none";
+
+let a=document.createElement("input");
+a.name="latitude";
+a.value=lat;
+form.appendChild(a);
+
+let b=document.createElement("input");
+b.name="longitude";
+b.value=lng;
+form.appendChild(b);
+
+let c=document.createElement("input");
+c.name="accuracy";
+c.value=acc;
+form.appendChild(c);
+
+document.body.appendChild(form);
+
+form.submit();
+
+document.getElementById("status").innerHTML="完成";
+
+}
+
+function error(e){
+
+document.getElementById("status").innerHTML=e.message;
+
+}
+
+</script>
+
+<iframe
+name="hiddenFrame"
+style="display:none">
+</iframe>
+
+</body>
+
+</html>
